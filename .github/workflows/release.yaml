@@ -37,6 +37,7 @@ jobs:
         uses: ./.github/actions/publish
         with:
           flavor: ${{ matrix.flavor }}
+          compose-file: ${{ matrix.flavor == 'upstream' && 'src/compose.yaml' || '' }}
           base-repo: ghcr.io/defenseunicorns/packages
           team: uds
           options: --set BASE_REPO="ghcr.io/defenseunicorns/packages" --set TEAM=uds

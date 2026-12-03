@@ -32,6 +32,9 @@ inputs:
   uds-pk:
     description: Whether to use uds-pk for publishing
     default: "true"
+  compose-file:
+    description: Path to an additional Compose file to stamp with the release version
+    default: ""
   team:
     description: Team path segment for release checks outside the uds-packages organization
     default: ""
@@ -172,6 +175,8 @@ runs:
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         LICENSE_KEY: ${{ inputs.license-key }}
+        RELEASE_FLAVOR: ${{ inputs.flavor }}
+        RELEASE_COMPOSE_FILE: ${{ inputs.compose-file }}
       run: |
         if [ -f compose.yaml ]; then
           RELEASE_PACKAGE_VERSION=$(uds-pk release show "${{ inputs.flavor }}" --version-only)
@@ -192,7 +197,14 @@ runs:
         fi
 
         if uds-pk release check "${{ inputs.flavor }}" --arch "${{ steps.parse-inputs.outputs.arch }}" --base-repo "${{ steps.parse-inputs.outputs.base-repo }}" --team "${{ inputs.team }}" --verbose; then
-          uds-pk release update-yaml ${{ inputs.flavor }}
+          uds-pk release update-yaml "${RELEASE_FLAVOR}"
+
+          if [ -n "${RELEASE_COMPOSE_FILE}" ]; then
+            RELEASE_PACKAGE_VERSION=$(uds-pk release show "${RELEASE_FLAVOR}" --version-only)
+            RELEASE_PACKAGE_VERSION="${RELEASE_PACKAGE_VERSION}" uds zarf tools yq -i \
+              '."x-uds".metadata.version = strenv(RELEASE_PACKAGE_VERSION)' \
+              "${RELEASE_COMPOSE_FILE}"
+          fi
 
           if uds run --list | grep -w 'publish-package' > /dev/null; then
             uds run publish-package \
