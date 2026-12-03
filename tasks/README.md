@@ -11,8 +11,8 @@ Pinning to a specific tag of a task (rather than `main`) with renovate watching 
 
 ## Supported Tool Versions
 
-- UDS CLI: 0.41.0
-- UDS Core: 1.17.2
+- UDS CLI: 0.42.0
+- UDS Core: 1.18.0
 - K3D: 5.9.0
 
 > [!NOTE]
