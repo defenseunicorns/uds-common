@@ -143,14 +143,6 @@ tasks:
         with:
           cpe: cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*
 
-      - description: Set the Compose package release version
-        if: ${{ and (eq .variables.FLAVOR "upstream") (eq .variables.ENABLE_UDS_PK "true") }}
-        cmd: |
-          set -e
-          RELEASE_PACKAGE_VERSION=$(uds-pk release show "${FLAVOR}" --version-only)
-          RELEASE_PACKAGE_VERSION="${RELEASE_PACKAGE_VERSION}" ./zarf tools yq -i \
-            '."x-uds".metadata.version = strenv(RELEASE_PACKAGE_VERSION)' src/compose.yaml
-
       - description: Create the compose-based package
         if: ${{ eq .variables.FLAVOR "upstream" }}
         task: create:package
