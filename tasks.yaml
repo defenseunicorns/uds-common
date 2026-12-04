@@ -49,6 +49,12 @@ tasks:
             protocol: https
             address: nginx.uds.dev
             code: 200
+      # Temporary: fail after nginx responds and leave a marker in the debug artifact.
+      - description: Verify artifact collection after a controlled Test failure
+        cmd: |
+          printf '%s\n' 'uds-common controlled Test failure: artifact collection probe' > /tmp/debug-artifact-failure-probe.log
+          echo 'Intentional Test failure to verify artifact collection.'
+          exit 1
 
   - name: create-deploy-test-bundle
     description: Test and validate cluster is deployed with nginx

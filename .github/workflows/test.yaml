@@ -39,15 +39,17 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        type: [install, upgrade]
-        flavor: [upstream, unicorn, registry1]
-        mode: [legacy, next]
+        # Temporary: exercise artifact collection after one controlled Test failure.
+        type: [install]
+        flavor: [upstream]
+        mode: [legacy]
     uses: ./.github/workflows/callable-test.yaml
     with:
       upgrade-flavors: ${{ needs.check-flavor.outputs.upgrade-flavors }}
       flavor: ${{ matrix.flavor }}
       type: ${{ matrix.type }}
-      runsOn: uds-swf-ubuntu-big-boy-4-core
+      # Use Ubuntu 22.04 while investigating runner hangs.
+      runsOn: ubuntu-22.04
       options: ${{ matrix.mode == 'next' && '--set NEXT_MODE=true' || '' }}
     secrets: inherit # Inherits all secrets from the parent workflow.
 
