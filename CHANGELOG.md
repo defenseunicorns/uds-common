@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.35.0](https://github.com/defenseunicorns/uds-common/compare/v1.34.1...v1.35.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove registry1 from uds common ([#851](https://github.com/defenseunicorns/uds-common/issues/851))
+
+### Features
+
+* remove registry1 from uds common ([#851](https://github.com/defenseunicorns/uds-common/issues/851)) ([4446421](https://github.com/defenseunicorns/uds-common/commit/444642192aa8f5e2705b535698fda3ba77675062))
+* **renovate:** add matchers for v1beta1 images/charts/files ([#834](https://github.com/defenseunicorns/uds-common/issues/834)) ([e0172f0](https://github.com/defenseunicorns/uds-common/commit/e0172f0949f11b74e3d624ae5e60383d47ee0289))
+
+
+### Miscellaneous
+
+* bump releaser ([#843](https://github.com/defenseunicorns/uds-common/issues/843)) ([2c77d85](https://github.com/defenseunicorns/uds-common/commit/2c77d85ec37f17d9f014261edd4f0c3c720c77d0))
+* **deps:** update uds common foundation dependencies ([#838](https://github.com/defenseunicorns/uds-common/issues/838)) ([403adab](https://github.com/defenseunicorns/uds-common/commit/403adabc6663caebe58ee00f3e7a7309963b11c7))
+* **deps:** update uds common foundation dependencies to v1.17.2 ([#831](https://github.com/defenseunicorns/uds-common/issues/831)) ([d91a79c](https://github.com/defenseunicorns/uds-common/commit/d91a79c7a8328f1e1e38fb6f2eb8c5ea35e698be))
+* **deps:** update uds common package dependencies to v1.31.10 ([#836](https://github.com/defenseunicorns/uds-common/issues/836)) ([c26f055](https://github.com/defenseunicorns/uds-common/commit/c26f055cb45d4f3ba63204e11d7ead0e0957adab))
+* **deps:** update uds common support dependencies ([#828](https://github.com/defenseunicorns/uds-common/issues/828)) ([ead3e80](https://github.com/defenseunicorns/uds-common/commit/ead3e80bcbed24b6fc1482975e5047acacb14519))
+* **deps:** update uds common support dependencies ([#837](https://github.com/defenseunicorns/uds-common/issues/837)) ([9ab29ec](https://github.com/defenseunicorns/uds-common/commit/9ab29ec596eddbd564ccdc66b6d3e88347db7c1a))
+* **deps:** update uds common support dependencies ([#845](https://github.com/defenseunicorns/uds-common/issues/845)) ([6be14db](https://github.com/defenseunicorns/uds-common/commit/6be14dbb1af4e95dd7afb3de61677ee022443b08))
+* fix publishing for compose bridge in nginx ([#844](https://github.com/defenseunicorns/uds-common/issues/844)) ([70c5b78](https://github.com/defenseunicorns/uds-common/commit/70c5b784e12963478c951bfff3cd73580c63002e))
+* skip scan job if v1beta1 ([#846](https://github.com/defenseunicorns/uds-common/issues/846)) ([c0f3fe1](https://github.com/defenseunicorns/uds-common/commit/c0f3fe126d531b8dc35eb0f1d5a843190f433891))
+
 ## [1.34.1](https://github.com/defenseunicorns/uds-common/compare/v1.34.0...v1.34.1) (2026-11-13)
 
 
