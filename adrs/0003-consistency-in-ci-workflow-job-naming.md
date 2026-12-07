@@ -41,6 +41,8 @@ given repo the Branch Protection Rules could look something like:
 - validate (upgrade, upstream) / run
 - validate (install, unicorn) / run
 - validate (upgrade, unicorn) / run
+- validate (install, registry1) / run
+- validate (upgrade, registry1) / run
 
 With the Pull Request jobs looking something like:
 
@@ -50,10 +52,14 @@ With the Pull Request jobs looking something like:
 - Test / validate (upgrade, upstream) / run
 - Test / validate (install, unicorn) / run
 - Test / validate (upgrade, unicorn) / run
+- Test / validate (install, registry1) / run
+- Test / validate (upgrade, registry1) / run
 - CI Docs Shim / validate (install, upstream) / run
 - CI Docs Shim / validate (upgrade, upstream) / run
 - CI Docs Shim / validate (install, unicorn) / run
 - CI Docs Shim / validate (upgrade, unicorn) / run
+- CI Docs Shim / validate (install, registry1) / run
+- CI Docs Shim / validate (upgrade, registry1) / run
 
 ## Consequences
 
