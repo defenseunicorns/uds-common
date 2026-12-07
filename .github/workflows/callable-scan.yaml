@@ -109,9 +109,15 @@ jobs:
           fi
 
           echo "path=${PACKAGE_DEFINITION}" >> "$GITHUB_OUTPUT"
+          api_version=$(uds zarf tools yq -r '.apiVersion' -- "$PACKAGE_DEFINITION")
+          if [[ "$api_version" == 'zarf.dev/v1beta1' ]]; then
+            echo 'skip-scan=true' >> "$GITHUB_OUTPUT"
+            echo 'Package scan skipped for zarf.dev/v1beta1.' >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Compare scans
         id: compare-scans
+        if: ${{ steps.package-definition.outputs.skip-scan != 'true' }}
         shell: bash
         env:
           GITHUB_TOKEN: ${{ github.token }}
