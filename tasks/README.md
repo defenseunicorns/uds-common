@@ -218,8 +218,8 @@ uds run lint:values-check
 Both tasks accept `path` (default `.`) and `flavor` (default `upstream`):
 
 ```bash
-uds run lint:values-generate --with path=packages/irsa --with flavor=registry1
-uds run lint:values-check --with path=packages/irsa --with flavor=registry1
+uds run lint:values-generate --with path=packages/irsa --with flavor=unicorn
+uds run lint:values-check --with path=packages/irsa --with flavor=unicorn
 # For a package without flavors:
 uds run lint:values-check --with flavor=""
 ```

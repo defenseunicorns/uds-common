@@ -36,9 +36,6 @@ test:
       - FLAVOR: [upstream, unicorn]
         ARCH: [amd64, arm64]
         TYPE: [install, upgrade]
-      - FLAVOR: [registry1]
-        ARCH: [amd64]
-        TYPE: [install, upgrade]
 
 # Define matrix for publish job of flavors and architectures
 publish:
@@ -46,8 +43,6 @@ publish:
     matrix:
       - FLAVOR: [upstream, unicorn]
         ARCH: [amd64, arm64]
-      - FLAVOR: [registry1]
-        ARCH: [amd64]
 
 # Example deploy job for a prototype environment where the kube context is set up
 deploy:dev:

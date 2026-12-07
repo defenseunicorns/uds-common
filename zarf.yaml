@@ -1,4 +1,4 @@
-# Copyright 2024 Defense Unicorns
+# Copyright 2024-2026 Defense Unicorns
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
 # yaml-language-server: $schema=https://raw.githubusercontent.com/zarf-dev/zarf/main/zarf.schema.json
@@ -39,22 +39,6 @@ components:
           - values/upstream-values.yaml
     images:
       - nginx:1.31.10
-
-  - name: nginx
-    required: true
-    description: Deploy nginx with registry1 images
-    import:
-      path: common
-    only:
-      flavor: registry1
-      cluster:
-        architecture: amd64
-    charts:
-      - name: nginx
-        valuesFiles:
-          - values/registry1-values.yaml
-    images:
-      - registry1.dso.mil/ironbank/opensource/nginx/nginx:1.31.10
 
   - name: nginx
     required: true
