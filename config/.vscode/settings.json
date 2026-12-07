@@ -27,7 +27,6 @@
       "controlplane",
       "crds",
       "distros",
-      "ironbank",
       "Kiali",
       "Kyverno",
       "MITM",

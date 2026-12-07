@@ -1,4 +1,4 @@
-# Copyright 2024 Defense Unicorns
+# Copyright 2024-2026 Defense Unicorns
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
 include:
@@ -50,9 +50,6 @@ test:
       - FLAVOR: [upstream, unicorn]
         ARCH: [amd64, arm64]
         TYPE: [install, upgrade]
-      - FLAVOR: [registry1]
-        ARCH: [amd64]
-        TYPE: [install, upgrade]
 
 publish:
   # if you are running on a container based runner
@@ -63,5 +60,3 @@ publish:
     matrix:
       - FLAVOR: [upstream, unicorn]
         ARCH: [amd64, arm64]
-      - FLAVOR: [registry1]
-        ARCH: [amd64]

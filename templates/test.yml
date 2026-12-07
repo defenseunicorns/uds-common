@@ -14,10 +14,6 @@ spec:
       default: ${CI_REGISTRY_USER}
     ci-registry-password:
       default: ${CI_REGISTRY_PASSWORD}
-    registry1-username:
-      default: ${IRON_BANK_ROBOT_USERNAME}
-    registry1-password:
-      default: ${IRON_BANK_ROBOT_PASSWORD}
     rapidfort-username:
       default: ${RAPIDFORT_USERNAME}
     rapidfort-password:
@@ -108,9 +104,7 @@ test:
       fi
     - touch job_not_skipped
     - |
-      uds run actions:authenticate-registries --set REGISTRY1_USERNAME="$[[ inputs.registry1-username ]]" \
-                                              --set REGISTRY1_PASSWORD="$[[ inputs.registry1-password ]]" \
-                                              --set RAPIDFORT_USERNAME="$[[ inputs.rapidfort-username ]]" \
+      uds run actions:authenticate-registries --set RAPIDFORT_USERNAME="$[[ inputs.rapidfort-username ]]" \
                                               --set RAPIDFORT_PASSWORD="$[[ inputs.rapidfort-password ]]" \
                                               --set CHAINGUARD_IDENTITY="$[[ inputs.chainguard-identity ]]" \
                                               --set CHAINGUARD_TOKEN="$CHAINGUARD_TOKEN" \

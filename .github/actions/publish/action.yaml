@@ -49,12 +49,6 @@ inputs:
   github-token:
     description: GitHub token for registry authentication and release operations
     default: ${{ github.token }}
-  registry1-username:
-    description: Optional Iron Bank registry username
-    default: ""
-  registry1-password:
-    description: Optional Iron Bank registry password
-    default: ""
   rapidfort-username:
     description: Optional RapidFort registry username
     default: ""
@@ -96,16 +90,12 @@ runs:
     - name: Environment setup
       env:
         GH_TOKEN: ${{ inputs.github-token }}
-        REGISTRY1_USERNAME: ${{ inputs.registry1-username }}
-        REGISTRY1_PASSWORD: ${{ inputs.registry1-password }}
         RAPIDFORT_USERNAME: ${{ inputs.rapidfort-username }}
         RAPIDFORT_PASSWORD: ${{ inputs.rapidfort-password }}
         CHAINGUARD_IDENTITY: ${{ inputs.chainguard-identity }}
       run: |
         echo "MARU_AUTH=\"{\"raw.githubusercontent.com\": \"${GH_TOKEN}\"}\"" >> "$GITHUB_ENV"
         uds run actions:setup-environment \
-          --set REGISTRY1_USERNAME="${REGISTRY1_USERNAME}" \
-          --set REGISTRY1_PASSWORD="${REGISTRY1_PASSWORD}" \
           --set GH_TOKEN="${GH_TOKEN}" \
           --set RAPIDFORT_USERNAME="${RAPIDFORT_USERNAME}" \
           --set RAPIDFORT_PASSWORD="${RAPIDFORT_PASSWORD}" \

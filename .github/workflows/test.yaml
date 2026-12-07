@@ -40,7 +40,7 @@ jobs:
       fail-fast: true
       matrix:
         type: [install, upgrade]
-        flavor: [upstream, unicorn, registry1]
+        flavor: [upstream, unicorn]
         mode: [legacy, next]
     uses: ./.github/workflows/callable-test.yaml
     with:
