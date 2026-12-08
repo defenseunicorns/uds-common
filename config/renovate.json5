@@ -449,6 +449,44 @@
             "minimumReleaseAge": "3 days",
             "internalChecksFilter": "strict",
             "minimumReleaseAgeBehaviour": "timestamp-required"
+        },
+        // START temporary HashiCorp hold (HCSEC-2026-64)
+        // Remove this entire section after security approval
+        // of HashiCorp's remediation. Pre-2026-12-05 publication is not proof of safety.
+        // https://discuss.hashicorp.com/t/78844
+        {
+            "matchDatasources": ["terraform-provider"],
+            "matchPackageNames": [
+                "hashicorp/*",
+                "registry.terraform.io/hashicorp/*",
+                "registry.opentofu.org/hashicorp/*"
+            ],
+            "enabled": false
+        },
+        // Hold provider artifacts plus Terraform, Vault, Consul, and Packer, not all hashicorp repos.
+        // Product scope: https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk
+        {
+            "matchDatasources": ["github-releases", "github-tags", "git-tags", "git-refs"],
+            "matchPackageNames": [
+                "/^(?:(?:https?|git|ssh):\\/\\/(?:git@)?github\\.com\\/|git@github\\.com:)?hashicorp\\/(?:terraform-provider-[^/]+|terraform|vault|consul|packer)(?:\\.git)?$/i"
+            ],
+            "enabled": false
+        },
+        {
+            "matchDatasources": ["docker"],
+            "matchPackageNames": [
+                "/^(?:docker\\.io\\/)?hashicorp\\/(?:terraform|(?:vault|consul|packer)(?:-enterprise)?)$/"
+            ],
+            "enabled": false
+        },
+        // Terraform maintenance updates every provider lock independently of package rules,
+        // including child-module-only providers. It cannot selectively preserve held providers.
+        // Other ecosystems' maintenance and ordinary third-party provider updates remain enabled.
+        {
+            "matchManagers": ["terraform"],
+            "matchUpdateTypes": ["lockFileMaintenance"],
+            "enabled": false
         }
+        // END temporary HashiCorp hold (HCSEC-2026-64)
     ]
 }
