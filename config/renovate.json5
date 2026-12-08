@@ -451,8 +451,6 @@
             "minimumReleaseAgeBehaviour": "timestamp-required"
         },
         // START temporary HashiCorp hold (HCSEC-2026-64)
-        // Remove this entire section after security approval
-        // of HashiCorp's remediation. Pre-2026-12-05 publication is not proof of safety.
         // https://discuss.hashicorp.com/t/78844
         {
             "matchDatasources": ["terraform-provider"],
