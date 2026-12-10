@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.35.1](https://github.com/defenseunicorns/uds-common/compare/v1.35.0...v1.35.1) (2026-12-10)
+
+
+### Miscellaneous
+
+* add temporary restriction on hashicorp renovate updates ([#855](https://github.com/defenseunicorns/uds-common/issues/855)) ([93e55de](https://github.com/defenseunicorns/uds-common/commit/93e55de1682492d0c13a35baf597cbaa9a7c934b))
+* **deps:** update support-deps to v45.16.1 ([#856](https://github.com/defenseunicorns/uds-common/issues/856)) ([4008872](https://github.com/defenseunicorns/uds-common/commit/400887214b03cbe6ca5c7b3f726d042d9acaad83))
+* **deps:** update support-deps to v45.16.2 ([#858](https://github.com/defenseunicorns/uds-common/issues/858)) ([ca9e000](https://github.com/defenseunicorns/uds-common/commit/ca9e0007cb65c1f4dae40c06c9b5fcf7b59a7624))
+* **deps:** update support-deps to v45.17.1 ([#861](https://github.com/defenseunicorns/uds-common/issues/861)) ([7bbe7d3](https://github.com/defenseunicorns/uds-common/commit/7bbe7d3791cb69869249c7fc42d96dc61e24d6b3))
+* **deps:** update uds common foundation dependencies ([#853](https://github.com/defenseunicorns/uds-common/issues/853)) ([af58797](https://github.com/defenseunicorns/uds-common/commit/af58797a2c37753d89bad356ca8e9df4ff99b2f3))
+* **deps:** update uds common support dependencies ([#848](https://github.com/defenseunicorns/uds-common/issues/848)) ([8b5b8dd](https://github.com/defenseunicorns/uds-common/commit/8b5b8dd34516337120becf7ccffc4a38da664dd3))
+
 ## [1.35.0](https://github.com/defenseunicorns/uds-common/compare/v1.34.1...v1.35.0) (2026-12-07)
 
 
