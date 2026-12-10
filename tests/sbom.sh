@@ -138,7 +138,7 @@ for scenario in missing duplicate; do
 done
 
 # Exercise the actual nginx definition, charts, images, and upstream releaser version.
-# Only upstream is public: registry1 and unicorn would require credentials.
+# The unicorn image requires credentials.
 workspace="$test_dir/nginx"
 prepare_workspace "$workspace"
 cp "$repo/zarf.yaml" "$repo/releaser.yaml" "$repo/zarf-values.yaml" \

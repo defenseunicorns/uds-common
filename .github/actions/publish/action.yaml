@@ -32,13 +32,16 @@ inputs:
   uds-pk:
     description: Whether to use uds-pk for publishing
     default: "true"
+  compose-file:
+    description: Path to an additional Compose file to stamp with the release version
+    default: ""
   team:
     description: Team path segment for release checks outside the uds-packages organization
     default: ""
   dockerComposeVersion:
     description: The Docker Compose version to install
     # renovate: datasource=github-tags depName=docker/compose versioning=semver
-    default: 5.7.1
+    default: 5.8.1
   composeBridgeVersion:
     description: The Compose Bridge version to use
     # renovate: datasource=github-tags depName=defenseunicorns/compose-bridge-uds versioning=semver
@@ -46,12 +49,6 @@ inputs:
   github-token:
     description: GitHub token for registry authentication and release operations
     default: ${{ github.token }}
-  registry1-username:
-    description: Optional Iron Bank registry username
-    default: ""
-  registry1-password:
-    description: Optional Iron Bank registry password
-    default: ""
   rapidfort-username:
     description: Optional RapidFort registry username
     default: ""
@@ -83,7 +80,7 @@ runs:
       uses: defenseunicorns/setup-uds@d6add59d4c2ca789ed7c92741e91bd340b4e950b # v1.0.2
       with:
         # renovate: datasource=github-tags depName=defenseunicorns/uds-cli versioning=semver
-        version: v0.41.0
+        version: v0.43.0
 
     - name: Install ORAS CLI
       if: ${{ inputs.publish-repo == 'true' }}
@@ -93,16 +90,12 @@ runs:
     - name: Environment setup
       env:
         GH_TOKEN: ${{ inputs.github-token }}
-        REGISTRY1_USERNAME: ${{ inputs.registry1-username }}
-        REGISTRY1_PASSWORD: ${{ inputs.registry1-password }}
         RAPIDFORT_USERNAME: ${{ inputs.rapidfort-username }}
         RAPIDFORT_PASSWORD: ${{ inputs.rapidfort-password }}
         CHAINGUARD_IDENTITY: ${{ inputs.chainguard-identity }}
       run: |
         echo "MARU_AUTH=\"{\"raw.githubusercontent.com\": \"${GH_TOKEN}\"}\"" >> "$GITHUB_ENV"
         uds run actions:setup-environment \
-          --set REGISTRY1_USERNAME="${REGISTRY1_USERNAME}" \
-          --set REGISTRY1_PASSWORD="${REGISTRY1_PASSWORD}" \
           --set GH_TOKEN="${GH_TOKEN}" \
           --set RAPIDFORT_USERNAME="${RAPIDFORT_USERNAME}" \
           --set RAPIDFORT_PASSWORD="${RAPIDFORT_PASSWORD}" \
@@ -172,6 +165,8 @@ runs:
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         LICENSE_KEY: ${{ inputs.license-key }}
+        RELEASE_FLAVOR: ${{ inputs.flavor }}
+        RELEASE_COMPOSE_FILE: ${{ inputs.compose-file }}
       run: |
         if [ -f compose.yaml ]; then
           RELEASE_PACKAGE_VERSION=$(uds-pk release show "${{ inputs.flavor }}" --version-only)
@@ -192,7 +187,14 @@ runs:
         fi
 
         if uds-pk release check "${{ inputs.flavor }}" --arch "${{ steps.parse-inputs.outputs.arch }}" --base-repo "${{ steps.parse-inputs.outputs.base-repo }}" --team "${{ inputs.team }}" --verbose; then
-          uds-pk release update-yaml ${{ inputs.flavor }}
+          uds-pk release update-yaml "${RELEASE_FLAVOR}"
+
+          if [ -n "${RELEASE_COMPOSE_FILE}" ]; then
+            RELEASE_PACKAGE_VERSION=$(uds-pk release show "${RELEASE_FLAVOR}" --version-only)
+            RELEASE_PACKAGE_VERSION="${RELEASE_PACKAGE_VERSION}" uds zarf tools yq -i \
+              '."x-uds".metadata.version = strenv(RELEASE_PACKAGE_VERSION)' \
+              "${RELEASE_COMPOSE_FILE}"
+          fi
 
           if uds run --list | grep -w 'publish-package' > /dev/null; then
             uds run publish-package \

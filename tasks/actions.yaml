@@ -2,10 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
 variables:
-  - name: REGISTRY1_USERNAME
-    default: ""
-  - name: REGISTRY1_PASSWORD
-    default: ""
   - name: GH_TOKEN
     default: ""
   - name: GITLAB_REGISTRY_USER
@@ -131,7 +127,7 @@ tasks:
       - description: Install uds-pk
         env:
           # renovate: datasource=github-tags depName=defenseunicorns/uds-pk versioning=semver-coerced
-          - UDS_PK_VERSION=v0.3.0
+          - UDS_PK_VERSION=v0.3.1
         cmd: |
           echo "Installing uds-pk version $UDS_PK_VERSION"
           curl -o /usr/local/bin/uds-pk -L \
@@ -145,7 +141,7 @@ tasks:
       - description: Install ORAS CLI
         env:
           # renovate: datasource=github-tags depName=oras-project/oras versioning=semver
-          - ORAS_VERSION=v1.3.6
+          - ORAS_VERSION=v1.4.0
         cmd: |
           OS=$(uname -s | tr '[:upper:]' '[:lower:]')
           curl -fsSL \
@@ -156,14 +152,6 @@ tasks:
   - name: authenticate-registries
     description: Log in to the registries for testing and publishing UDS Packages
     actions:
-      - description: Iron Bank Login
-        if: ${{ ne .variables.REGISTRY1_USERNAME "" }}
-        task: registry-login
-        with:
-          registry: registry1.dso.mil
-          registry_username: ${{ .variables.REGISTRY1_USERNAME }}
-          registry_token: ${{ .variables.REGISTRY1_PASSWORD }}
-
       - description: Rapidfort Login
         if: ${{ ne .variables.RAPIDFORT_USERNAME "" }}
         task: registry-login

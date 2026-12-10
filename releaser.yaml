@@ -1,13 +1,10 @@
-# Copyright 2024 Defense Unicorns
+# Copyright 2024-2026 Defense Unicorns
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
 flavors:
   - name: upstream
     # renovate-uds: datasource=docker depName=nginx
-    version: 1.31.8-uds.1
-  - name: registry1
-    # renovate-uds: datasource=docker depName=registry1.dso.mil/ironbank/opensource/nginx/nginx
-    version: 1.31.8-uds.1
+    version: 1.31.10-uds.2
   - name: unicorn
     # renovate-uds: datasource=docker depName=cgr.dev/defenseunicorns.com/nginx extractVersion=^v?(?<version>.*)$
-    version: 1.31.8-uds.1
+    version: 1.31.10-uds.2

@@ -24,11 +24,8 @@ jobs:
       id-token: write
     strategy:
       matrix:
-        flavor: [upstream, registry1, unicorn]
+        flavor: [upstream, unicorn]
         architecture: [amd64, arm64]
-        exclude:
-          - flavor: registry1
-            architecture: arm64
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,11 +34,10 @@ jobs:
         uses: ./.github/actions/publish
         with:
           flavor: ${{ matrix.flavor }}
+          compose-file: ${{ matrix.flavor == 'upstream' && 'src/compose.yaml' || '' }}
           base-repo: ghcr.io/defenseunicorns/packages
           team: uds
           options: --set BASE_REPO="ghcr.io/defenseunicorns/packages" --set TEAM=uds
-          registry1-username: ${{ secrets.IRON_BANK_ROBOT_USERNAME }}
-          registry1-password: ${{ secrets.IRON_BANK_ROBOT_PASSWORD }}
           rapidfort-username: ${{ secrets.RAPIDFORT_USERNAME }}
           rapidfort-password: ${{ secrets.RAPIDFORT_PASSWORD }}
           chainguard-identity: ${{ secrets.CHAINGUARD_IDENTITY }}
