@@ -25,6 +25,10 @@ on:
         type: string
         description: Additional options to set when running the test
         default: ""
+      upload-debug-logs:
+        type: boolean
+        description: Upload optional runner logs after the test
+        default: true
       reports-path:
         type: string
         description: The path to test outputs to upload
@@ -165,17 +169,21 @@ jobs:
         shell: bash
 
       - name: Debug Output
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: uds run actions:debug-output
         shell: bash
+        continue-on-error: true
+        timeout-minutes: 2
 
       - name: Save logs
-        if: ${{ always() }}
+        if: ${{ !cancelled() && (inputs.upload-debug-logs || inputs.reports-path != '') }}
         run: uds run actions:save-logs
         shell: bash
+        continue-on-error: true
         timeout-minutes: 2
 
       - name: Generate unique suffix
+        if: ${{ !cancelled() && (inputs.upload-debug-logs || inputs.reports-path != '') }}
         id: uniq
         shell: bash
         run: |
@@ -183,7 +191,8 @@ jobs:
           echo "suffix=${RANDOM}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ always() }}
+        if: ${{ !cancelled() && inputs.upload-debug-logs }}
+        continue-on-error: true
         timeout-minutes: 2
         with:
           name: debug-log-${{ inputs.type }}-${{ inputs.flavor }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ runner.arch }}-${{ steps.uniq.outputs.suffix }}
@@ -196,7 +205,7 @@ jobs:
             /tmp/k3d-uds-*.log
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ always() && inputs.reports-path != '' }}
+        if: ${{ !cancelled() && inputs.reports-path != '' }}
         with:
           name: ${{ inputs.reports-name }}-${{ inputs.type }}-${{ inputs.flavor }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ runner.arch }}-${{ steps.uniq.outputs.suffix }}}
           path: ${{ inputs.reports-path }}
