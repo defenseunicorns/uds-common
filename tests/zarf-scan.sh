@@ -41,4 +41,9 @@ if [[ ${#reports[@]} -ne 1 || ! -s ${reports[0]} ]]; then
   exit 1
 fi
 
+if [[ -n ${ZARF_SCAN_FIXTURE_REPORT_DIR:-} ]]; then
+  mkdir -p "$ZARF_SCAN_FIXTURE_REPORT_DIR"
+  cp "$report_dir/default/scan.log" "${reports[0]}" "$ZARF_SCAN_FIXTURE_REPORT_DIR/"
+fi
+
 echo "Verified the distroless Debian package inventory and OpenSCAP report."

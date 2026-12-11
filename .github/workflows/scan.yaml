@@ -53,4 +53,12 @@ jobs:
         env:
           GHCR_ACTOR: ${{ github.actor }}
           GHCR_TOKEN: ${{ github.token }}
+          ZARF_SCAN_FIXTURE_REPORT_DIR: ${{ runner.temp }}/distroless-scan-fixture
         run: bash tests/zarf-scan.sh
+
+      - name: Retain the verified distroless report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distroless-scan-fixture
+          path: ${{ runner.temp }}/distroless-scan-fixture
+          if-no-files-found: error
