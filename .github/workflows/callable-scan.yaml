@@ -52,14 +52,12 @@ permissions:
 
 # Abort prior jobs in the same workflow / PR
 concurrency:
-  group: scan-${{ github.ref }}
+  group: scan-${{ github.ref }}-${{ inputs.packagePath }}-${{ inputs.zarfYamlPath }}
   cancel-in-progress: true
 
 jobs:
   scan-and-compare:
     runs-on: ubuntu-latest
-    outputs:
-      sboms: ${{ steps.get-sboms.outputs.sboms }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -89,18 +87,22 @@ jobs:
       - name: Resolve Zarf package definition
         id: package-definition
         shell: bash
+        env:
+          ZARF_YAML_PATH: ${{ inputs.zarfYamlPath }}
+          PACKAGE_PATH: ${{ inputs.packagePath }}
+          COMPOSE_BRIDGE_VERSION: ${{ inputs.composeBridgeVersion }}
         run: |
-          PACKAGE_DEFINITION="${{ inputs.zarfYamlPath }}"
+          PACKAGE_DEFINITION="$ZARF_YAML_PATH"
 
-          if [ -f "${{ inputs.packagePath }}/compose.yaml" ]; then
-            docker compose -f "${{ inputs.packagePath }}/compose.yaml" pull
+          if [ -f "$PACKAGE_PATH/compose.yaml" ]; then
+            docker compose -f "$PACKAGE_PATH/compose.yaml" pull
             docker compose \
-              -f "${{ inputs.packagePath }}/compose.yaml" \
+              -f "$PACKAGE_PATH/compose.yaml" \
               bridge convert \
-              --transformation "ghcr.io/defenseunicorns/compose-bridge-uds:${{ inputs.composeBridgeVersion }}" \
-              --output "${{ inputs.packagePath }}/build" \
+              --transformation "ghcr.io/defenseunicorns/compose-bridge-uds:$COMPOSE_BRIDGE_VERSION" \
+              --output "$PACKAGE_PATH/build" \
               --yes
-            PACKAGE_DEFINITION="${{ inputs.packagePath }}/build/zarf.yaml"
+            PACKAGE_DEFINITION="$PACKAGE_PATH/build/zarf.yaml"
           fi
 
           if [ ! -f "${PACKAGE_DEFINITION}" ]; then
@@ -110,14 +112,77 @@ jobs:
 
           echo "path=${PACKAGE_DEFINITION}" >> "$GITHUB_OUTPUT"
           api_version=$(uds zarf tools yq -r '.apiVersion' -- "$PACKAGE_DEFINITION")
-          if [[ "$api_version" == 'zarf.dev/v1beta1' ]]; then
-            echo 'skip-scan=true' >> "$GITHUB_OUTPUT"
-            echo 'Package scan skipped for zarf.dev/v1beta1.' >> "$GITHUB_STEP_SUMMARY"
-          fi
+          echo "api-version=$api_version" >> "$GITHUB_OUTPUT"
+
+      - name: Scan built Zarf packages
+        if: ${{ steps.package-definition.outputs.api-version == 'zarf.dev/v1beta1' }}
+        shell: bash
+        env:
+          PACKAGE_DEFINITION: ${{ steps.package-definition.outputs.path }}
+          GHCR_ACTOR: ${{ github.actor }}
+          GHCR_TOKEN: ${{ github.token }}
+          ZARF_SCAN_IMAGE: ghcr.io/defenseunicorns/zarf-scan:5.6.3@sha256:f0deae03865d035d1b9a2ac93d2d135d481a221475fe9009ea42b36e174a61fa
+        run: |
+          archive_dir=$(mktemp -d)
+          trap 'rm -rf "$archive_dir"' EXIT
+          report_dir=$(mktemp -d "$RUNNER_TEMP/zarf-scan.XXXXXX")
+          echo "ZARF_SCAN_REPORT_DIR=$report_dir" >> "$GITHUB_ENV"
+
+          registry_config=$(mktemp -d "$archive_dir/docker-config.XXXXXX")
+          printf '%s' "$GHCR_TOKEN" |
+            docker --config "$registry_config" login ghcr.io --username "$GHCR_ACTOR" --password-stdin
+          docker --config "$registry_config" pull --platform linux/amd64 "$ZARF_SCAN_IMAGE"
+          rm -rf "$registry_config"
+
+          flavors=$(uds zarf tools yq -r '.components[].selector.flavor | select(. != null)' -- "$PACKAGE_DEFINITION" | sort -u)
+          while IFS= read -r flavor; do
+            flavor_args=()
+            if [[ -n "$flavor" ]]; then
+              if [[ ! "$flavor" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]; then
+                echo "Invalid Zarf flavor '$flavor'." >&2
+                exit 1
+              fi
+              flavor_args=(--flavor "$flavor")
+            fi
+            build_dir=$(mktemp -d "$archive_dir/package.XXXXXX")
+            output_dir="$report_dir/${flavor:-default}"
+            mkdir "$output_dir"
+            uds zarf package create "$PACKAGE_DEFINITION" --architecture amd64 --confirm --skip-sbom --output "$build_dir" "${flavor_args[@]}"
+            archives=("$build_dir"/zarf-package-*.tar.zst)
+            if [[ ${#archives[@]} -ne 1 || ! -f ${archives[0]} ]]; then
+              echo "Expected one Zarf archive for flavor '${flavor:-default}'." >&2
+              exit 1
+            fi
+            docker run --rm --pull never --network none --platform linux/amd64 --user 0 \
+              --mount "type=bind,source=${archives[0]},target=/package.tar.zst,readonly" \
+              --mount "type=bind,source=$output_dir,target=/reports" \
+              --entrypoint zarf-scan "$ZARF_SCAN_IMAGE" \
+              oscap scan --no-color --allow-no-images --format zarf --output /reports /package.tar.zst 2>&1 |
+              tee "$output_dir/scan.log"
+            if grep -Eq 'images directory does not exist, skipping images|No images found in zarf package' "$output_dir/scan.log"; then
+              echo "Package flavor '${flavor:-default}' contains no images."
+              rm -rf "$build_dir"
+              continue
+            fi
+            if grep -q 'Failed to create temp directory for image' "$output_dir/scan.log" ||
+               [[ -z "$(find "$output_dir" -name 'oscap_*.xml' -size +0c -print -quit)" ]]; then
+              echo "OpenSCAP did not produce complete scan output for '${flavor:-default}'." >&2
+              exit 1
+            fi
+            rm -rf "$build_dir"
+          done <<< "$flavors"
+
+      - name: Upload Zarf scan reports
+        if: ${{ !cancelled() && env.ZARF_SCAN_REPORT_DIR != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        timeout-minutes: 2
+        with:
+          name: zarf-scan-reports
+          path: ${{ env.ZARF_SCAN_REPORT_DIR }}
 
       - name: Compare scans
         id: compare-scans
-        if: ${{ steps.package-definition.outputs.skip-scan != 'true' }}
+        if: ${{ steps.package-definition.outputs.api-version != 'zarf.dev/v1beta1' }}
         shell: bash
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -125,14 +190,15 @@ jobs:
           PACKAGE_PREFIX: ${{ inputs.packagePrefix }}
           PRIVATE_PACKAGE_PREFIX: ${{ inputs.privatePackagePrefix }}
           GRYPE_VERSION: ${{ inputs.grypeVersion }}
+          PACKAGE_DEFINITION: ${{ steps.package-definition.outputs.path }}
         run: |
           curl -sSfL https://get.anchore.io/grype | sudo sh -s -- -b /usr/local/bin "${GRYPE_VERSION}"
 
           uds-pk scan compare \
             --public-packages-prefix "${PACKAGE_PREFIX}" \
             --private-packages-prefix "${PRIVATE_PACKAGE_PREFIX}" \
-            --zarf-yaml-path "${{ steps.package-definition.outputs.path }}" --verbose \
-            --allow-different-images --repo-owner "$REPO_OWNER" --allow-different-images > comment.md
+            --zarf-yaml-path "$PACKAGE_DEFINITION" --verbose \
+            --allow-different-images --repo-owner "$REPO_OWNER" > comment.md
 
           echo "----" >> comment.md
           echo "generated with uds-pk scan compare" >> comment.md
