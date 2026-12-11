@@ -52,7 +52,7 @@ permissions:
 
 # Abort prior jobs in the same workflow / PR
 concurrency:
-  group: scan-${{ github.ref }}
+  group: scan-${{ github.ref }}-${{ inputs.packagePath }}-${{ inputs.zarfYamlPath }}
   cancel-in-progress: true
 
 jobs:
