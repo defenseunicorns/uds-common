@@ -38,7 +38,7 @@ components:
         valuesFiles:
           - values/upstream-values.yaml
     images:
-      - nginx:1.31.10
+      - nginx:1.31.11
 
   - name: nginx
     required: true
@@ -52,4 +52,4 @@ components:
         valuesFiles:
           - values/unicorn-values.yaml
     images:
-      - cgr.dev/defenseunicorns.com/nginx:v1.31.10
+      - cgr.dev/defenseunicorns.com/nginx:v1.31.11
