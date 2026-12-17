@@ -1,0 +1,15 @@
+# Copyright 2026 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
+
+apiVersion: zarf.dev/v1beta1
+kind: ZarfPackageConfig
+metadata:
+  name: distroless-scan-fixture
+  description: Scan fixture for Debian 12 distroless image coverage
+  version: 0.0.1
+
+components:
+  - name: distroless
+    images:
+      # AMD64 image manifest. zarf-scan 5.6.3 cannot stage the multi-platform index from a Zarf archive.
+      - name: gcr.io/distroless/base-debian12@sha256:5883c320d81f76c764e114c9ab14054f037bb040907816fc9028d80d9602a7c3
