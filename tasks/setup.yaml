@@ -23,15 +23,28 @@ tasks:
       use_checkpoint:
         description: Whether to use the checkpoint release for faster cluster starts on Linux
         default: ${USE_CHECKPOINT}
+      deploy_variables:
+        description: Comma-separated deployment variable assignments (KEY=value)
+        default: ""
       options:
         description: For setting deploy time variables and flags
     actions:
       - description: Create k3d cluster with slim UDS Core
         cmd: |
           if [ "${{ .inputs.use_checkpoint }}" = "true" ] && [ "${{ .inputs.snapshots }}" = "false" ]; then
-            ./zarf package deploy oci://ghcr.io/defenseunicorns/dev/uds/checkpoints/k3d-core-slim-dev:${{ .inputs.version }} --confirm ${{ .inputs.options }} --features values=true
+            ./zarf package deploy \
+              oci://ghcr.io/defenseunicorns/dev/uds/checkpoints/k3d-core-slim-dev:${{ .inputs.version }} \
+              --confirm \
+              ${{ if .inputs.deploy_variables }}--set-variables "$INPUT_DEPLOY_VARIABLES"${{ end }} \
+              ${{ .inputs.options }} \
+              --features values=true
           else
-            ./uds deploy oci://ghcr.io/defenseunicorns/packages/uds/${{ if eq .inputs.snapshots "true" }}snapshots/${{ end }}bundles/k3d-core-slim-dev:${{ .inputs.version }} --set INSECURE_ADMIN_PASSWORD_GENERATION=${{ .inputs.insecure_keycloak_admin }} --confirm --no-progress ${{ .inputs.options }}
+            ./uds deploy \
+              oci://ghcr.io/defenseunicorns/packages/uds/${{ if eq .inputs.snapshots "true" }}snapshots/${{ end }}bundles/k3d-core-slim-dev:${{ .inputs.version }} \
+              --set INSECURE_ADMIN_PASSWORD_GENERATION=${{ .inputs.insecure_keycloak_admin }} \
+              --confirm --no-progress \
+              ${{ if .inputs.deploy_variables }}--set "$INPUT_DEPLOY_VARIABLES"${{ end }} \
+              ${{ .inputs.options }}
           fi
       - description: Validate Keycloak endpoint
         wait:
