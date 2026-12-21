@@ -31,3 +31,30 @@ jobs:
   scan-test:
     uses: ./.github/workflows/callable-scan.yaml
     secrets: inherit
+
+  scan-distroless-fixture:
+    uses: ./.github/workflows/callable-scan.yaml
+    with:
+      packagePath: tests/fixtures/zarf-scan
+      zarfYamlPath: tests/fixtures/zarf-scan/zarf.yaml
+    secrets: inherit
+
+  verify-distroless-report:
+    needs: scan-distroless-fixture
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download shared scan reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: zarf-scan-reports
+          path: reports
+
+      - name: Verify Debian inventory and XCCDF output
+        shell: bash
+        run: |
+          grep -Eq 'Projected Debian status\.d records .*records[=: ]+[1-9][0-9]*' reports/default/scan.log
+          reports=(reports/default/oscap_*.xml)
+          test "${#reports[@]}" -eq 1
+          test -s "${reports[0]}"
+          echo "Verified the distroless Debian package inventory and OpenSCAP report."
