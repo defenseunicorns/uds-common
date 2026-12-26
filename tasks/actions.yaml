@@ -141,7 +141,7 @@ tasks:
       - description: Install ORAS CLI
         env:
           # renovate: datasource=github-tags depName=oras-project/oras versioning=semver
-          - ORAS_VERSION=v1.4.0
+          - ORAS_VERSION=v1.5.0
         cmd: |
           OS=$(uname -s | tr '[:upper:]' '[:lower:]')
           curl -fsSL \
