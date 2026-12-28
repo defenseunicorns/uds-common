@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.35.2](https://github.com/defenseunicorns/uds-common/compare/v1.35.1...v1.35.2) (2026-12-28)
+
+
+### Miscellaneous
+
+* **deps:** update uds common foundation dependencies to v0.44.0 ([#869](https://github.com/defenseunicorns/uds-common/issues/869)) ([209577e](https://github.com/defenseunicorns/uds-common/commit/209577e01f278518f5720ac478f06f1e6307732a))
+
 ## [1.35.1](https://github.com/defenseunicorns/uds-common/compare/v1.35.0...v1.35.1) (2026-12-18)
 
 
